@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'; connect-src https:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TubeCatch</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="../../resources/TubeCatchLogo.png" alt="TubeCatch">
+        <strong>TubeCatch</strong>
+        <span>Windows</span>
+      </div>
+      <nav>
+        <button class="nav-button active" data-page="search"><span class="nav-icon">⌕</span>搜索</button>
+        <button class="nav-button" data-page="downloads"><span class="nav-icon">⇩</span>下载 <span id="taskCount" class="nav-count"></span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div id="sidebarToolState" class="small-muted">正在检测工具...</div>
+        <div id="appVersion" class="small-muted"></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="searchPage" class="page active">
+        <header class="page-header"><h1>搜索</h1></header>
+        <div class="search-toolbar">
+          <div class="platform-switch" role="tablist" aria-label="平台">
+            <button class="segment active" data-platform="bilibili">Bilibili</button>
+            <button class="segment" data-platform="youtube">YouTube</button>
+          </div>
+          <input id="keywordInput" class="search-input" value="Blender 开源动画" placeholder="输入视频关键词">
+          <button id="searchButton" class="primary-button">⌕ 搜索</button>
+          <button id="showDownloadsButton" class="secondary-button">⇩ 下载任务</button>
+        </div>
+        <div class="search-status-row">
+          <progress id="searchProgress" max="1" value="0"></progress>
+          <span id="searchStatus">输入关键词后点击搜索。</span>
+        </div>
+
+        <section id="platformAuthPanel" class="auth-strip">
+          <div>
+            <strong id="authTitle">YouTube 匿名模式</strong>
+            <p id="authDescription">遇到人机验证时，可从本机已登录浏览器导入登录状态。</p>
+          </div>
+          <div class="button-row">
+            <button id="loginPlatformButton" class="secondary-button">登录 B站</button>
+            <button id="logoutPlatformButton" class="text-button hidden">退出登录</button>
+          </div>
+        </section>
+
+        <section class="link-section">
+          <div class="section-title-row">
+            <h2 id="linkSectionTitle">B站链接</h2>
+            <button id="toggleLinksButton" class="secondary-button">解析链接</button>
+          </div>
+          <div id="linksPanel" class="links-panel hidden">
+            <textarea id="linksInput" rows="3" placeholder="每行粘贴一个视频链接"></textarea>
+            <button id="resolveLinksButton" class="primary-button">解析链接</button>
+          </div>
+        </section>
+
+        <section class="controls-band">
+          <div class="control-group">
+            <h2>时长</h2>
+            <div id="durationFilters" class="segment-row">
+              <button class="filter-button active" data-filter="all">不限</button>
+              <button class="filter-button" data-filter="short">5分钟内</button>
+              <button class="filter-button" data-filter="medium">5-20分钟</button>
+              <button class="filter-button" data-filter="long">20-60分钟</button>
+              <button class="filter-button" data-filter="veryLong">1小时以上</button>
+            </div>
+          </div>
+          <div class="control-group options-group">
+            <h2>下载选项</h2>
+            <label class="check-label disabled"><input type="checkbox" checked disabled> MP4 视频</label>
+            <label class="check-label"><input id="mp3Option" type="checkbox"> 同时导出 MP3</label>
+            <label id="subtitleOptionLabel" class="check-label hidden"><input id="subtitleOption" type="checkbox"> 同时下载字幕</label>
+            <span class="option-label">清晰度</span>
+            <div class="quality-switch">
+              <button class="quality-button" data-quality="720">720p</button>
+              <button class="quality-button active" data-quality="1080">1080p</button>
+            </div>
+          </div>
+          <div class="selection-row">
+            <button id="selectAllButton" class="secondary-button">全选</button>
+            <button id="invertSelectionButton" class="secondary-button">反选</button>
+            <button id="downloadSelectedButton" class="primary-button" disabled>⇩ 下载已选</button>
+            <span id="selectionSummary" class="summary-text">已选 0 / 可选 0 / 当前显示 0</span>
+          </div>
+        </section>
+
+        <div id="searchError" class="error-banner hidden"></div>
+        <div id="resultsList" class="results-list empty-state">搜索结果会显示在这里。</div>
+      </section>
+
+      <section id="downloadsPage" class="page">
+        <header class="page-header"><h1>下载</h1></header>
+        <div class="downloads-layout">
+          <div class="downloads-main">
+            <div class="download-toolbar">
+              <button id="cancelAllButton" class="secondary-button">⊗ 取消全部</button>
+              <button id="deleteAllButton" class="danger-button">⌫ 删除全部</button>
+              <progress id="overallProgress" max="1" value="0"></progress>
+              <span id="overallSummary">已完成 0 / 0</span>
+            </div>
+            <div class="download-toolbar secondary-toolbar">
+              <button id="selectAllTasksButton" class="secondary-button">全选</button>
+              <button id="clearTaskSelectionButton" class="secondary-button" disabled>清空选择</button>
+              <button id="cancelSelectedButton" class="secondary-button" disabled>取消选中</button>
+              <button id="deleteSelectedButton" class="danger-button" disabled>删除选中</button>
+              <span id="taskSelectionSummary">已选 0 / 0</span>
+            </div>
+            <div id="downloadsList" class="downloads-list empty-state">还没有下载任务。</div>
+          </div>
+          <aside class="tools-panel">
+            <div class="panel-title-row"><h2>工具检测</h2><button id="refreshToolsButton" class="icon-button" title="重新检测">↻</button></div>
+            <div id="toolHealth"></div>
+            <hr>
+            <h2>下载目录</h2>
+            <p id="downloadRoot" class="path-text"></p>
+            <div class="button-row">
+              <button id="changeRootButton" class="secondary-button">更改</button>
+              <button id="resetRootButton" class="secondary-button">恢复默认</button>
+            </div>
+            <hr>
+            <h2>下载策略</h2>
+            <p class="policy-text">队列最多同时下载 3 条。</p>
+            <p class="policy-text">临时文件写入 App 专用缓存。</p>
+            <p class="policy-text">最终目录按平台 / 关键词 / 视频分开保存。</p>
+            <p class="policy-text">B站不下载字幕；YouTube 字幕失败不影响已完成视频。</p>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loginModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div><h2 id="loginModalTitle">登录 B站</h2><p id="loginModalDescription">从本机已登录的浏览器读取 B站登录状态。</p></div>
+        <button id="closeLoginModal" class="icon-button" title="关闭">×</button>
+      </div>
+      <div id="loginPrivacyNote" class="privacy-note">TubeCatch 不接收账号密码。读取操作只在你点击后执行，Cookie 仅保存在这台电脑。</div>
+      <label id="browserSelectLabel" class="field-label" for="browserSelect">选择已登录 B站的浏览器</label>
+      <select id="browserSelect">
+        <option value="chrome">Google Chrome</option>
+        <option value="edge">Microsoft Edge</option>
+        <option value="brave">Brave</option>
+        <option value="firefox">Mozilla Firefox</option>
+      </select>
+      <div id="loginStatus" class="modal-status">导入前请保存工作并完全退出所选浏览器。</div>
+      <div class="modal-actions">
+        <button id="cancelLoginButton" class="secondary-button">取消</button>
+        <button id="importCookiesButton" class="primary-button">导入登录状态</button>
+      </div>
+    </div>
+  </div>
+  <script src="renderer.js"></script>
+</body>
+</html>

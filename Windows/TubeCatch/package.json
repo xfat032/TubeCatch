@@ -1,0 +1,21 @@
+{
+  "name": "tubecatch-windows",
+  "productName": "TubeCatch",
+  "version": "0.4.23",
+  "description": "TubeCatch for Windows",
+  "main": "src/main/main.js",
+  "author": "TubeCatch",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "fetch:tools": "node scripts/fetch-windows-tools.js",
+    "package:win": "node scripts/package-windows.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "archiver": "^7.0.1",
+    "electron": "^43.1.0"
+  }
+}
